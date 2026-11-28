@@ -39,9 +39,11 @@ def map_t(clip,ts):
 def at(x):
     h=int(x//3600);m=int(x%3600//60);sec=x%60;return f"{h}:{m:02d}:{sec:05.2f}"
 Y='&H004FB0F5&'; ev=[]
+REALTIME=spec.get('sub_realtime',False)
 for L in spec.get('subs',[]):
-    ws=[(w,map_t(L['clip'],tt)) for w,tt in L['words']]
-    ws=[(w,x) for w,x in ws if x is not None]
+    ws=[(e[0],map_t(L['clip'],e[1]),(map_t(L['clip'],e[2]) if len(e)>2 else None)) for e in L['words']]
+    ws=[(w,x,y) for w,x,y in ws if x is not None]
+    WE={id(t):t[2] for t in ws}; ws=[(w,x) for w,x,y in ws]; WEL=[t for t in WE.values()]
     if not ws: continue
     end=map_t(L['clip'],L['end']) or ws[-1][1]+0.6
     # split into chunks of max ~3 words / 18 chars
@@ -52,6 +54,9 @@ for L in spec.get('subs',[]):
     chunks.append(cur)
     for ci,ch in enumerate(chunks):
         cend=chunks[ci+1][0][1] if ci+1<len(chunks) else end
+        if REALTIME:
+            k=sum(len(c) for c in chunks[:ci])+len(ch)-1; le=WEL[k] if k<len(WEL) else None
+            if le is not None: cend=min(cend,le+0.28)
         for i,(w,x) in enumerate(ch):
             a=x if i else max(x-0.08,0); b=ch[i+1][1] if i+1<len(ch) else cend
             if b<=a: b=a+0.15
