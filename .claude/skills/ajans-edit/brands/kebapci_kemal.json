@@ -11,9 +11,9 @@
  "title_stroke": 4,
  "sub": {
   "font": "Montserrat Black",
-  "size": 44,
-  "outline": 1.6,
-  "shadow": 1.2,
+  "size": 66,
+  "outline": 3.2,
+  "shadow": 1.5,
   "cap_size": 72,
   "cap_margin_v": 480,
   "karaoke": false,
