@@ -170,7 +170,7 @@ for j,(_,ov,a,b) in enumerate(ovs):
     fc.append(f"[{cur}][ov{j}]overlay=(W-w)/2:{y}:enable='between(t,{a:.2f},{b:.2f})'[o{j}]"); cur=f'o{j}'
 fc.append(f"[{cur}][lg]overlay=0:0,subtitles={W}/subs.ass:fontsdir={FONTS},trim=0:{total:.3f},setpts=PTS-STARTPTS[vf]")
 if music:
-    mi=ni+2; vol=music.get('vol',0.12)
+    mi=ni+2; vol=music.get('vol',0.12)*float(os.environ.get('MUSIC_SCALE','1'))
     fc.append(f"[{mi}:a]atrim={music.get('start',0)}:{music.get('start',0)+total},asetpts=PTS-STARTPTS,volume={vol},afade=out:st={total-2.6:.2f}:d=2.6[mu]")
     if music.get('duck'):
         fc.append(f"[ca]atrim=0:{total:.3f},asplit[cd][sc];[mu][sc]sidechaincompress=threshold={music.get('duck_threshold',0.02)}:ratio={music.get('duck_ratio',8)}:attack={music.get('duck_attack',20)}:release={music.get('duck_release',400)}[md];[cd][md]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[af]")
