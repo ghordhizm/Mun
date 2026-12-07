@@ -111,7 +111,7 @@ for k,s in enumerate(allsegs):
     if z:
         f,cx,cy=z; w=int(1080/f)//2*2; h=int(1920/f)//2*2
         v+=f",crop={w}:{h}:{max(0,min(1080-w,int(cx*1080-w/2)))}:{max(0,min(1920-h,int(cy*1920-h/2)))},scale=1080:1920:flags=lanczos,setsar=1"
-    a="asetpts=PTS-STARTPTS,"+("afftdn=nf=-28," if B("denoise",True) else "")+("dynaudnorm=f=300:g=21:p=0.85:m=12," if B("speech_boost",False) else "")+"aresample=48000"
+    a="asetpts=PTS-STARTPTS,"+("afftdn=nf=-28," if B("denoise",False) else "")+("dynaudnorm=f=300:g=21:p=0.85:m=12," if B("speech_boost",False) else "")+"aresample=48000"
     if sp!=1 and not s.get('outro'): a+=f",atempo={sp}"
     if s.get("outro"): a+=f",apad=whole_dur={OD:.3f}"
     sc=spec.get('soft_cut')
@@ -125,7 +125,7 @@ for k,s in enumerate(allsegs):
         dd=s['out']-s['in']
         fx=af.get('fx','aecho=0.8:0.75:160|320:0.45|0.25,highpass=f=200,lowpass=f=5000')
         subprocess.check_call(['ffmpeg','-v','error','-y','-ss',str(s['in']),'-t',str(dd),'-i',f"{RAW}/{s['clip']}.MP4",'-ss',str(af['in']),'-t',str(dd),'-i',f"{RAW}/{af['clip']}.MP4",
-          '-filter_complex',f"[0:v]{v}[vo];[1:a]asetpts=PTS-STARTPTS,aresample=48000,afftdn=nf=-28,{fx},volume={af.get('vol',1.0)},apad=whole_dur={dd:.3f},atrim=0:{dd:.3f},afade=out:st={max(0,dd-0.3):.3f}:d=0.3[ao]",
+          '-filter_complex',f"[0:v]{v}[vo];[1:a]asetpts=PTS-STARTPTS,aresample=48000,{fx},volume={af.get('vol',1.0)},apad=whole_dur={dd:.3f},atrim=0:{dd:.3f},afade=out:st={max(0,dd-0.3):.3f}:d=0.3[ao]",
           '-map','[vo]','-map','[ao]','-ac','2','-c:v','libx264','-crf','16','-preset','veryfast','-c:a','pcm_s16le','-threads','4',f"{W}/_seg/{k:02d}.mkv"])
         continue
     subprocess.check_call(['ffmpeg','-v','error','-y','-ss',str(s['in']),'-t',str(s['out']-s['in']),'-i',f"{RAW}/{s['clip']}.MP4",'-vf',v,'-af',a,'-ac','2','-c:v','libx264','-crf','16','-preset','veryfast','-c:a','pcm_s16le','-threads','4',f"{W}/_seg/{k:02d}.mkv"])
