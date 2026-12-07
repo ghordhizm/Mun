@@ -31,9 +31,11 @@ t=0; tl=[]
 for s in segs:
     d=(s['out']-s['in'])/s.get('speed',1); tl.append((s,t,d)); t+=d
 body=t; OD=o.get('dur',2.6); total=body+OD
-def map_t(clip,ts):
+def map_t(clip,ts,occ=0):
     for s,off,d in tl:
-        if s['clip']==clip and s['in']-0.05<=ts<=s['out']+0.05: return off+(max(ts,s['in'])-s['in'])/s.get('speed',1)
+        if s['clip']!=clip: continue
+        if occ: occ-=1; continue
+        if s['in']-0.05<=ts<=s['out']+0.05: return off+(max(ts,s['in'])-s['in'])/s.get('speed',1)
     return None
 # subtitles
 def at(x):
@@ -41,11 +43,11 @@ def at(x):
 Y='&H004FB0F5&'; ev=[]
 REALTIME=spec.get('sub_realtime',False)
 for L in spec.get('subs',[]):
-    ws=[(e[0],map_t(L['clip'],e[1]),(map_t(L['clip'],e[2]) if len(e)>2 else None)) for e in L['words']]
+    O=L.get('occ',0); ws=[(e[0],map_t(L['clip'],e[1],O),(map_t(L['clip'],e[2],O) if len(e)>2 else None)) for e in L['words']]
     ws=[(w,x,y) for w,x,y in ws if x is not None]
     WE={id(t):t[2] for t in ws}; ws=[(w,x) for w,x,y in ws]; WEL=[t for t in WE.values()]
     if not ws: continue
-    end=map_t(L['clip'],L['end']) or ws[-1][1]+0.6
+    end=map_t(L['clip'],L['end'],O) or ws[-1][1]+0.6
     # split into chunks of max ~3 words / 18 chars
     chunks=[];cur=[]
     for w in ws:
@@ -136,7 +138,7 @@ music=spec.get('music')
 if music: inp+=['-i',music['file']]
 ovs=[]
 for ov in spec.get('overlays',[]):
-    a=map_t(ov['clip'],ov['in']); b=map_t(ov['clip'],ov['out'])
+    a=map_t(ov['clip'],ov['in'],ov.get('occ',0)); b=map_t(ov['clip'],ov['out'],ov.get('occ',0))
     if a is None or b is None: continue
     ovs.append((len(inp)//2 if False else None,ov,a,b)); inp+=['-loop','1','-t',str(total+1),'-i',ov['img']]
 fc=[]
