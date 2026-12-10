@@ -42,6 +42,9 @@ Kullanıcı iPad'den çalışır: **kısa cevap ver, sadece sonucu söyle.** Uzu
 - Gerçek çekim fotoğrafı kullan; **aynı fotoğrafı farklı postlarda tekrar kullanma**. Fotoğraf yoksa video karesi çek (iştah açıcı an: peynir uzaması, ısırma, dolu masa).
 - Ürünler iştah açıcı: renk/kontrast/doygunluk + keskinleştirme; yuvarlak ürünler grabCut + fitEllipse ile **tam daireye** çevrilir, hepsi aynı boyut.
 - **Kase/tabak ürünler kasenin dış kenarından kesilir**: alt tabak, masa, örtü ASLA görünmez (radyal kenar tespiti: çorba elipsi → kase kenarı). Yandan çekilmiş kase kullanma.
+- **Kutucuk/etiket/pill köşeleri sert** (border-radius ≤4px); yumuşak/yuvarlak kenarlı kutu KULLANMA.
+- Story'de anket/soru/slider yer tutucuları: **çerçeve/kesik çizgi yok**, sadece küçük yazı (≈22px, aralıklı, hafif saydam).
+- İki satırlık büyük başlıklarda (Anton) satır aralığı ≥1.35 — Türkçe İ noktası/Ş çengeli harflere değmesin.
 - Post konsepti net olmalı (ör. ChatGPT postu: "daha iyi hale getir" → iki pide).
 - Yapay zeka görsel (GPT Image/Higgsfield) sadece kredi varsa; yoksa kendin düzenle ve söyle.
 
