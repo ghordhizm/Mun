@@ -165,6 +165,7 @@ for j,(_,ov,a,b) in enumerate(ovs):
     sz=ov.get('size',300); y=ov.get('y',1060)
     if ov.get('full'):
         fd='' if ov.get('nofade') else f",fade=in:st={a:.2f}:d=0.4:alpha=1,fade=out:st={b-0.3:.2f}:d=0.3:alpha=1"
+        if ov.get('fadeout'): fd=f",fade=out:st={b-ov['fadeout']:.2f}:d={ov['fadeout']}:alpha=1"
         fc.append(f"[{base_idx+j}:v]format=rgba{fd}[ov{j}]")
         fc.append(f"[{cur}][ov{j}]overlay=0:0:enable='between(t,{a:.2f},{b:.2f})'[o{j}]"); cur=f'o{j}'; continue
     fd2='' if ov.get('nofade') else f",fade=in:st={a:.2f}:d=0.25:alpha=1,fade=out:st={b-0.25:.2f}:d=0.25:alpha=1"
