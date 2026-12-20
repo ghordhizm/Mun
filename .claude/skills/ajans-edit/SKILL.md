@@ -67,6 +67,13 @@ Kullanıcı iPad'den çalışır: **kısa cevap ver, sadece sonucu söyle.** Uzu
 ```
 Bellek: segment başına ayrı seek'li input kullanılır (4K'da tek input'u çok kez trim'lemek OOM yapar).
 
+## 6b. Kalite standardı ve araçlar
+- **PLAYBOOK.md'yi her yeni mekan işinde oku** (hook, ritim, ses, güvenli alan, format fikirleri).
+- `scripts/qa.py video.mp4 [outro_sn]`: teslim öncesi otomatik kontrol + güvenli alan sheet'i.
+- `scripts/overlay.py <şablon> out.png key=val`: native görünümlü kartlar (IG konum, iOS bildirim/alert, highlight, başarım, damga, GTA, WhatsApp, anket, soru, fiyat etiketi); `scale=2` 4K için.
+- `scripts/grade.sh et|yesil|tatli|beyaz|kasap`: yemek renk presetleri.
+- Neon (agy) ile kurgu/dinleme: `cd <medya klasörü> && ~/.local/bin/agy -p "..." --model gemini-4-neon-high --print-timeout 1500s`.
+
 ## 7. Ortam notları
 - Ağ izinleri ortamda kalıcı: instagram, cdninstagram (ord5-1/2/3), swisstransfer (+ storage host'ları her transferde değişebilir → yeni host gerekirse update_environment), sendgb + api.sendgb.com, huggingface + us.aws.cdn.hf.co, mixkit, wikimedia.
 - Drive bağlantısı dosya başına ~3MB; büyük dosyalar SendUserFile ile.
