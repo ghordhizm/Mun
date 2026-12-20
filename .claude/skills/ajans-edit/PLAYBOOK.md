@@ -3,6 +3,12 @@ Kaynak raporlar: /home/user/work/arastirma/{trend,kurgu,elestiri}.md
 ÖNCELİK: Kullanıcının kuralları (SKILL.md, bellek) bu dosyadan üstündür. Kullanıcının kendi kurgusuna dokunma,
 outro = son klibin devamı + blur + logo (değişmez), hızlandırma yok, denoise yok.
 
+## ÖNCELİK SIRASI (kullanıcı, Aralık 2026)
+1. Referans videoya uygunluk: kurgu ritmi, kesme yerleri, framing, ses kullanımı referansla aynı his. Neon'a önce referansı, sonra bizim kurguyu izlet → farkları listelet → düzelt → tekrar izlet. Revizesiz teslim hedef.
+2. Güzel cut + uygun yerde punch-in/out + framing (kadraj: ürün/yüz merkezde, boş alan yok, dikey crop'ta konu kesilmez).
+3. Müzik: Instagram'da viral sesler (bkz. MUSIC.md). Konuya uygun parça seçimini Neon'la yap.
+4. Altyazı ve outro mevcut haliyle iyi — değiştirme.
+
 ## Hook (0–2 sn)
 - Açılış = en güçlü an: cızırtı, kesim, peynir/sos, ilk lokma ya da en vurucu replik (cold-open). Tabela/dış cephe/boş yürüme ile AÇMA (mekan tanıtımında bile ilk 1 sn aksiyon, dış cephe sonra).
 - Hook yazısı 4–7 kelime, 0.2 sn'de girer. Formüller: semt + iddia ("Pendik'te gerçek zırh kebabı arıyorsan dur"), zıtlık ("Çıtır kenar sevmiyorsan sakın…"), sayı + emek ("Sabah 06:00'da 40 kilo et…"), DM tetikleyici ("Bunu bitiririm diyen arkadaşını etiketle"), düello ("Adana mı Urfa mı? Kavga yorumda").
@@ -22,8 +28,8 @@ outro = son klibin devamı + blur + logo (değişmez), hızlandırma yok, denois
 
 ## Yazı / altyazı (1080x1920)
 - Güvenli kutu: x 65–950, y 269–1248. Kapak/3:4 grid: y 240–1680.
-- Altyazı ≥60 px, kalın sans, beyaz + ince siyah kontur (kullanıcı stili), satır 3–5 kelime, en çok 2 satır. Beyaz önlük/tabak üstünde kayboluyorsa konturu kalınlaştır veya konumu değiştir.
-- Native görünümlü kartlar: `scripts/overlay.py` (loc, notif, alert, hl, achv, stamp, gta, wa, poll, question, price). AI-slop kart (koyu kutu + renkli sol çizgi) KULLANMA.
+- Altyazı: mevcut stilimiz (kullanıcı onaylı) aynen kalır; sadece güvenli kutu içinde olsun.
+- Yazı şablonu / kart / grafik / sticker YOK. Ekranda sadece: altyazı, hook (uygun videoda), outro.
 
 ## Renk
 - `scripts/grade.sh et|yesil|tatli|beyaz|kasap` → ffmpeg -vf. Önce tek karede dene. Kasap kırmızı vitrin ışığı için `kasap`. Global doygunluğu abartma.

@@ -68,9 +68,10 @@ Kullanıcı iPad'den çalışır: **kısa cevap ver, sadece sonucu söyle.** Uzu
 Bellek: segment başına ayrı seek'li input kullanılır (4K'da tek input'u çok kez trim'lemek OOM yapar).
 
 ## 6b. Kalite standardı ve araçlar
+- **MUSIC.md**: viral şarkı kütüphanesi (/home/user/work/lib/viral) + Neon'la seçim akışı. Müzik seçimi her zaman buradan.
 - **PLAYBOOK.md'yi her yeni mekan işinde oku** (hook, ritim, ses, güvenli alan, format fikirleri).
 - `scripts/qa.py video.mp4 [outro_sn]`: teslim öncesi otomatik kontrol + güvenli alan sheet'i.
-- `scripts/overlay.py <şablon> out.png key=val`: native görünümlü kartlar (IG konum, iOS bildirim/alert, highlight, başarım, damga, GTA, WhatsApp, anket, soru, fiyat etiketi); `scale=2` 4K için.
+- YAZI ŞABLONU/KART/GRAFİK KULLANMA (kullanıcı: AI slop). Sadece altyazı + (uygun videoda) hook + outro.
 - `scripts/grade.sh et|yesil|tatli|beyaz|kasap`: yemek renk presetleri.
 - Neon (agy) ile kurgu/dinleme: `cd <medya klasörü> && ~/.local/bin/agy -p "..." --model gemini-4-neon-high --print-timeout 1500s`.
 
