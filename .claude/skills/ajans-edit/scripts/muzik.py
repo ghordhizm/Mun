@@ -35,8 +35,8 @@ def charts(n=40):
 def fetch(q):
     k = slug(q); a, _, t = q.partition(' - ')
     # 1) SoundCloud tam şarkı — Deezer'daki orijinal süreye (±5 sn) uyan, remix/cover/edit olmayan aday
-    base = re.sub(r'\s*\((speed up|sped up|slowed[^)]*|club mix)\)', '', q, flags=re.I)
-    want = [w for w in ['speed', 'sped', 'slowed', 'remix', 'mix'] if w in norm(q)]
+    base = re.sub(r'\s*\((speed up|sped up|slowed[^)]*|club mix|enstr[uü]mantal|instrumental)\)', '', q, flags=re.I)
+    want = [w for w in ['speed', 'sped', 'slowed', 'remix', 'mix', 'enstrumantal', 'instrumental'] if w in norm(q)]
     ref = None
     try:
         d = json.loads(get('https://api.deezer.com/search?q=' + urllib.parse.quote(base.replace(' - ', ' ')) + '&limit=3'))['data']
