@@ -31,6 +31,13 @@ t=0; tl=[]
 for s in segs:
     d=(s['out']-s['in'])/s.get('speed',1); tl.append((s,t,d)); t+=d
 body=t; OD=o.get('dur',2.6); total=body+OD
+# KURAL: outro = son klibin kesintisiz devamı (aynı klip, aynı kadraj). hold: blur başlamadan son klibin net uzadığı süre
+_l=segs[-1]; HOLD=o.get('hold',0)
+if o['clip']!=_l['clip'] or abs(o['in']-_l['out'])>0.05:
+    if not o.get('force'): sys.exit(f"HATA: outro son klibin devamı değil ({o['clip']}@{o['in']} / son klip {_l['clip']}@{_l['out']}). outro.in = son segmentin out'u olmalı.")
+else:
+    for _k in ('zoom','hx','rot','bw'):
+        if _k in _l: o.setdefault(_k,_l[_k])
 def map_t(clip,ts,occ=0):
     for s,off,d in tl:
         if s['clip']!=clip: continue
@@ -97,7 +104,7 @@ def _dur(c):
     return float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f"{RAW}/{c}.MP4"]).decode().strip())
 osp=o.get('speed',1.0); _avail=_dur(o['clip'])-o['in']-0.05
 if _avail<OD*osp: osp=max(0.35,_avail/OD)
-allsegs=segs+[{'clip':o['clip'],'in':o['in'],'out':o['in']+OD*osp,'speed':osp,'outro':True,'rot':o.get('rot',0)}]
+allsegs=segs+[{'clip':o['clip'],'in':o['in'],'out':o['in']+OD*osp,'speed':osp,'outro':True,'rot':o.get('rot',0),'zoom':o.get('zoom'),'hx':o.get('hx',0.5),'bw':o.get('bw')}]
 # stage 1: render each segment to a light 1080p intermediate (memory-safe)
 os.makedirs(W+'/_seg',exist_ok=True)
 grade=spec.get('grade','eq=contrast=1.06:saturation=1.12')
@@ -148,17 +155,17 @@ n=len(allsegs)
 fc.append(''.join(f'[v{k}][a{k}]' for k in range(n))+f'concat=n={n}:v=1:a=1[cv][ca]')
 fc.append('[cv]tpad=stop_mode=clone:stop_duration=3,split[base][blr]')
 if OSTYLE=='white':
-    fc.append(f"[blr]drawbox=x=0:y=0:w=iw:h=ih:color={OBG}:t=fill,format=rgba,fade=in:st={body+0.05:.3f}:d=1.2:alpha=1[blur]")
+    fc.append(f"[blr]drawbox=x=0:y=0:w=iw:h=ih:color={OBG}:t=fill,format=rgba,fade=in:st={body+HOLD+0.05:.3f}:d=1.2:alpha=1[blur]")
 else:
-    fc.append(f"[blr]boxblur=20:2,eq=brightness=-0.12,format=rgba,fade=in:st={body+0.05:.3f}:d=1.0:alpha=1[blur]")
-if OSTYLE=='white': fc.append(f"[base][blur]overlay=0:0,drawbox=x=0:y=0:w=iw:h=ih:color={OBG}:t=fill:enable='gte(t,{body+1.25:.3f})'[b2]")
+    fc.append(f"[blr]boxblur=20:2,eq=brightness=-0.12,format=rgba,fade=in:st={body+HOLD+0.05:.3f}:d=1.0:alpha=1[blur]")
+if OSTYLE=='white': fc.append(f"[base][blur]overlay=0:0,drawbox=x=0:y=0:w=iw:h=ih:color={OBG}:t=fill:enable='gte(t,{body+HOLD+1.25:.3f})'[b2]")
 else: fc.append('[base][blur]overlay=0:0[b2]')
 te=body-0.1
 if spec.get('title_end') is not None:
     te=spec['title_end'] if isinstance(spec['title_end'],(int,float)) else tl[1][1]-0.3
 fc.append(f"[{ni}:v]format=rgba,fade=out:st={te:.3f}:d={spec.get("title_fade",0.35)}:alpha=1[ttl]")
 fc.append('[b2][ttl]overlay=0:0:eof_action=pass[b3]')
-fc.append(f"[{ni+1}:v]format=rgba,fade=in:st={body+0.7:.3f}:d=1.1:alpha=1[lg]")
+fc.append(f"[{ni+1}:v]format=rgba,fade=in:st={body+HOLD+0.7:.3f}:d=1.1:alpha=1[lg]")
 cur='b3'
 base_idx=ni+2+(1 if music else 0)
 for j,(_,ov,a,b) in enumerate(ovs):
