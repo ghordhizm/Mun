@@ -20,8 +20,8 @@ if B('title_style','box')=='plain': TFONT=B('title_font_plain','DMSerifDisplay.t
 # 'sari': Kemal altın çekilişi / akım başlığı (Reels 9 stili): Anton, açık sarı, ince siyah kenar, bordo alt gölge
 if B('title_style','box')=='sari':
     TFONT='Anton.ttf'; _c=B('colors',{}); _k=_c.get('kirmizi','#9B1C1C')
-    PLAIN='.b{background:none;box-shadow:none;color:%s;font-size:%dpx;letter-spacing:1px;line-height:1.12;padding:0;-webkit-text-stroke:5px #151515;paint-order:stroke fill;text-shadow:0 7px 0 %s,0 12px 18px rgba(0,0,0,.45)}'%(_c.get('sari','#F7D774'),B('title_size',104),_k)
-th=''.join(f'<div class="b">{t}</div>' for t in title)
+    PLAIN='.b{background:none;box-shadow:none;color:%s;font-size:%dpx;letter-spacing:1px;line-height:1.12;padding:0;-webkit-text-stroke:5px #151515;paint-order:stroke fill;text-shadow:0 7px 0 %s,0 12px 18px rgba(0,0,0,.45)} .k{font-family:MK;background:%s;color:#fff;font-size:%dpx;padding:9px 26px 10px;border-radius:4px;margin-top:%dpx;box-shadow:0 8px 20px rgba(0,0,0,.35)}'%(_c.get('sari','#F7D774'),B('title_size',104),_k,B('title_box_bg','#A8261C'),B('title_box_size',46),B('title_box_gap',14))+"@font-face{font-family:MK;src:url('file://"+FONTS+"/Montserrat-Black.ttf')}"
+th=''.join(f'<div class="b">{t}</div>' for t in title)+(f'<div class="k">{spec["title_box"]}</div>' if spec.get('title_box') else '')
 render_png(f'''<html><head><style>@font-face{{font-family:MB;src:url('file://{FONTS}/{TFONT}')}}
 body{{margin:0;background:transparent;width:1080px;height:1920px;overflow:hidden}}.t{{position:absolute;left:0;right:0;top:{spec.get('title_top',250)}px;display:flex;flex-direction:column;align-items:center;gap:14px}}
 .b{{font-family:MB;font-size:48px;letter-spacing:1px;padding:14px 30px 12px;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.35);background:{TB};color:{TF}}}{PLAIN}</style></head><body><div class="t">{th}</div></body></html>''',W+'/title.png')
@@ -113,6 +113,7 @@ allsegs=segs+[{'clip':o['clip'],'in':o['in'],'out':o['in']+OD*osp,'speed':osp,'o
 os.makedirs(W+'/_seg',exist_ok=True)
 grade=spec.get('grade','eq=contrast=1.06:saturation=1.12')
 for k,s in enumerate(allsegs):
+    if os.environ.get('REUSE_SEG') and os.path.exists(f'{W}/_seg/{k:02d}.mkv'): continue  # sadece yazı/müzik değiştiyse
     sp=s.get('speed',1)
     rot=subprocess.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream_side_data=rotation','-of','csv=p=0',f"{RAW}/{s['clip']}.MP4"],capture_output=True,text=True).stdout.strip().strip(',')
     hx=s.get('hx',0.5)
