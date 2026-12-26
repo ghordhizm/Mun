@@ -17,6 +17,10 @@ def render_png(html,out):
 title=spec.get('title',[])
 PLAIN='' if B('title_style','box')!='plain' else '.b{background:none;box-shadow:none;color:#fff;font-size:%dpx;letter-spacing:2px;padding:0;-webkit-text-stroke:%spx #000;paint-order:stroke fill;text-shadow:0 3px 10px rgba(0,0,0,.35)} .e{-webkit-text-stroke:0;font-family:"Noto Color Emoji";text-shadow:none}'%(B('title_size',78),B('title_stroke',5))
 if B('title_style','box')=='plain': TFONT=B('title_font_plain','DMSerifDisplay.ttf')
+# 'sari': Kemal altın çekilişi / akım başlığı (Reels 9 stili): Anton, açık sarı, ince siyah kenar, bordo alt gölge
+if B('title_style','box')=='sari':
+    TFONT='Anton.ttf'; _c=B('colors',{}); _k=_c.get('kirmizi','#9B1C1C')
+    PLAIN='.b{background:none;box-shadow:none;color:%s;font-size:%dpx;letter-spacing:1px;line-height:1.12;padding:0;-webkit-text-stroke:5px #151515;paint-order:stroke fill;text-shadow:0 7px 0 %s,0 12px 18px rgba(0,0,0,.45)}'%(_c.get('sari','#F7D774'),B('title_size',104),_k)
 th=''.join(f'<div class="b">{t}</div>' for t in title)
 render_png(f'''<html><head><style>@font-face{{font-family:MB;src:url('file://{FONTS}/{TFONT}')}}
 body{{margin:0;background:transparent;width:1080px;height:1920px;overflow:hidden}}.t{{position:absolute;left:0;right:0;top:{spec.get('title_top',250)}px;display:flex;flex-direction:column;align-items:center;gap:14px}}
@@ -157,15 +161,17 @@ fc.append('[cv]tpad=stop_mode=clone:stop_duration=3,split[base][blr]')
 if OSTYLE=='white':
     fc.append(f"[blr]drawbox=x=0:y=0:w=iw:h=ih:color={OBG}:t=fill,format=rgba,fade=in:st={body+HOLD+0.05:.3f}:d=1.2:alpha=1[blur]")
 else:
-    fc.append(f"[blr]boxblur=20:2,eq=brightness=-0.12,format=rgba,fade=in:st={body+HOLD+0.05:.3f}:d=1.0:alpha=1[blur]")
+    fc.append(f"[blr]boxblur=20:2,eq=brightness=-0.12,format=rgba,fade=in:st={body+HOLD+0.05:.3f}:d={o.get('blur_d',1.0)}:alpha=1[blur]")
 if OSTYLE=='white': fc.append(f"[base][blur]overlay=0:0,drawbox=x=0:y=0:w=iw:h=ih:color={OBG}:t=fill:enable='gte(t,{body+HOLD+1.25:.3f})'[b2]")
 else: fc.append('[base][blur]overlay=0:0[b2]')
 te=body-0.1
 if spec.get('title_end') is not None:
     te=spec['title_end'] if isinstance(spec['title_end'],(int,float)) else tl[1][1]-0.3
-fc.append(f"[{ni}:v]format=rgba,fade=out:st={te:.3f}:d={spec.get("title_fade",0.35)}:alpha=1[ttl]")
+ts=spec.get('title_start',0)  # hook bitince başlasın: title_start (sn)
+tin=f"fade=in:st={ts:.3f}:d=0.12:alpha=1," if ts else ""
+fc.append(f"[{ni}:v]format=rgba,{tin}fade=out:st={te:.3f}:d={spec.get("title_fade",0.35)}:alpha=1[ttl]")
 fc.append('[b2][ttl]overlay=0:0:eof_action=pass[b3]')
-fc.append(f"[{ni+1}:v]format=rgba,fade=in:st={body+HOLD+0.7:.3f}:d=1.1:alpha=1[lg]")
+fc.append(f"[{ni+1}:v]format=rgba,fade=in:st={body+HOLD+o.get('logo_at',0.7):.3f}:d={o.get('logo_d',1.1)}:alpha=1[lg]")
 cur='b3'
 base_idx=ni+2+(1 if music else 0)
 for j,(_,ov,a,b) in enumerate(ovs):

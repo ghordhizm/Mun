@@ -1,6 +1,7 @@
 # Kütüphane (font + müzik)
 ## Fontlar
 - fonts/ (eski set) + fonts/lib/ : 61 TTF, hepsi Türkçe karakterli (ğ ş ı İ ç ö ü). Katalog görseli: /home/user/work/lib/Font_Katalog.png
+- Kebapçı Kemal altın çekilişi: hook'ta SADECE altyazı; hook bitince sarı "Altın Günleri" yazısı (`title_style:"sari"`, `title_start`). Outroda müzik yok, klip geri sarılmaz.
 - Kebapçı (Eski Kebap) başlık: Anton (beyaz, 4px siyah kenar, arka plansız) — ürün/tanıtım videoları. Kırmızı kutulu başlık SADECE akım videolarında.
 ## Müzik
 - Mixkit katalog: mixkit_katalog.tsv (tür, id, isim, url). Türk/yöresel yok; en yakın: arabic (Lazy Camel 1104, Feast From The East 829).
