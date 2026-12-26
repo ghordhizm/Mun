@@ -30,10 +30,12 @@ body{{margin:0;background:transparent;width:1080px;height:1920px;display:flex;fl
 img{{width:{560 if OSTYLE=='white' else 620}px;{'' if OSTYLE=='white' else 'filter:drop-shadow(0 18px 40px rgba(0,0,0,.45))'}}}.s{{font-family:Bree;font-size:54px;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.6)}}</style></head>
 <body>{f'<img src="file://{LOGO}">' if LOGO else ''}{f'<div class="s">{SLOGAN}</div>' if SLOGAN else ''}</body></html>''',W+'/outro.png')
 segs=spec['segments']; o=spec['outro']
-# timeline
+# timeline — süreler tam kareye yuvarlanır (yoksa altyazı her kesimde ~10ms kayar, sonda 0.2sn'yi bulur)
+import math
+NF=lambda d:math.ceil(round(d*30,3))
 t=0; tl=[]
 for s in segs:
-    d=(s['out']-s['in'])/s.get('speed',1); tl.append((s,t,d)); t+=d
+    d=NF((s['out']-s['in'])/s.get('speed',1))/30; tl.append((s,t,d)); t+=d
 body=t; OD=o.get('dur',2.6); total=body+OD
 # KURAL: outro = son klibin kesintisiz devamı (aynı klip, aynı kadraj). hold: blur başlamadan son klibin net uzadığı süre
 _l=segs[-1]; HOLD=o.get('hold',0)
@@ -71,7 +73,7 @@ for L in spec.get('subs',[]):
             k=sum(len(c) for c in chunks[:ci])+len(ch)-1; le=WEL[k] if k<len(WEL) else None
             if le is not None: cend=min(cend,le+0.28)
         for i,(w,x) in enumerate(ch):
-            a=x if i else max(x-0.08,0); b=ch[i+1][1] if i+1<len(ch) else cend
+            a=x if i else max(x-spec.get('sub_lead',0.08),0); b=ch[i+1][1] if i+1<len(ch) else cend
             if b<=a: b=a+0.15
             if not KAR and i>0: continue
             if not KAR: b=cend
@@ -130,7 +132,7 @@ for k,s in enumerate(allsegs):
     if s.get("outro"): a+=f",apad=whole_dur={OD:.3f}"
     sc=spec.get('soft_cut')
     if sc and not s.get('outro'):
-        dd=s['out']-s['in']; a+=f",afade=in:st=0:d={sc},afade=out:st={max(0,dd-sc):.3f}:d={sc}"
+        dd=s['out']-s['in']; a+=f",afade=in:st=0:d={s.get('fin',sc)},afade=out:st={max(0,dd-s.get('fout',sc)):.3f}:d={s.get('fout',sc)}"
     if s.get("vol") is not None: a+=f",volume={s['vol']}"
     if s.get('mute'): a+=",volume=0"
     if s.get('outro') and o.get('mute_audio',True): a+=",volume=0"
@@ -142,7 +144,20 @@ for k,s in enumerate(allsegs):
           '-filter_complex',f"[0:v]{v}[vo];[1:a]asetpts=PTS-STARTPTS,aresample=48000,{fx},volume={af.get('vol',1.0)},apad=whole_dur={dd:.3f},atrim=0:{dd:.3f},afade=out:st={max(0,dd-0.3):.3f}:d=0.3[ao]",
           '-map','[vo]','-map','[ao]','-ac','2','-c:v','libx264','-crf','16','-preset','veryfast','-c:a','pcm_s16le','-threads','4',f"{W}/_seg/{k:02d}.mkv"])
         continue
+    if s.get('xin') and k:  # yumuşak geçiş: önceki klibin devamı bu klibin başında eriyerek kaybolur (süre ve ses değişmez)
+        p=allsegs[k-1]; D=s['xin']; pv=f"setpts=PTS-STARTPTS,scale=1080:1920:flags=lanczos,setsar=1,fps=30,{grade}"
+        if p.get('zoom'):
+            f,cx,cy=p['zoom']; w=int(1080/f)//2*2; h=int(1920/f)//2*2
+            pv+=f",crop={w}:{h}:{max(0,min(1080-w,int(cx*1080-w/2)))}:{max(0,min(1920-h,int(cy*1920-h/2)))},scale=1080:1920:flags=lanczos,setsar=1"
+        subprocess.check_call(['ffmpeg','-v','error','-y','-ss',str(s['in']),'-t',str(s['out']-s['in']),'-i',f"{RAW}/{s['clip']}.MP4",'-ss',str(p['out']),'-t',str(D),'-i',f"{RAW}/{p['clip']}.MP4",
+          '-filter_complex',f"[0:v]{v}[m];[1:v]{pv},format=yuva420p,fade=out:st=0:d={D}:alpha=1[x];[m][x]overlay=eof_action=pass,format=yuv420p[vo];[0:a]{a}[ao]",'-map','[vo]','-map','[ao]',
+          '-ac','2','-c:v','libx264','-crf','16','-preset','veryfast','-c:a','pcm_s16le','-threads','4',f"{W}/_seg/{k:02d}.mkv"])
+        continue
     subprocess.check_call(['ffmpeg','-v','error','-y','-ss',str(s['in']),'-t',str(s['out']-s['in']),'-i',f"{RAW}/{s['clip']}.MP4",'-vf',v,'-af',a,'-ac','2','-c:v','libx264','-crf','16','-preset','veryfast','-c:a','pcm_s16le','-threads','4',f"{W}/_seg/{k:02d}.mkv"])
+for k,(s,off,d) in enumerate(tl):  # güvenlik: gerçek kare sayısı hesapla aynı mı
+    nf=int(subprocess.check_output(['ffprobe','-v','error','-count_packets','-select_streams','v','-show_entries','stream=nb_read_packets','-of','csv=p=0',f"{W}/_seg/{k:02d}.mkv"]).decode().strip().strip(','))
+    if abs(nf-d*30)>0.5: print(f'UYARI: segment {k} {nf} kare, hesap {d*30:.0f} → altyazı {(nf-d*30)*33:.0f} ms kayar')
+if os.environ.get('SEG_ONLY'): print('SEG OK'); sys.exit()
 inp=[]
 for k,s in enumerate(allsegs): inp+=['-i',f"{W}/_seg/{k:02d}.mkv"]
 ni=len(allsegs); inp+=['-loop','1','-t',str(total+1),'-i',W+'/title.png','-loop','1','-t',str(total+1),'-i',W+'/outro.png']
