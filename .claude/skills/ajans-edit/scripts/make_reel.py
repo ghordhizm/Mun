@@ -149,7 +149,9 @@ for k,s in enumerate(allsegs):
         if p.get('zoom'):
             f,cx,cy=p['zoom']; w=int(1080/f)//2*2; h=int(1920/f)//2*2
             pv+=f",crop={w}:{h}:{max(0,min(1080-w,int(cx*1080-w/2)))}:{max(0,min(1920-h,int(cy*1920-h/2)))},scale=1080:1920:flags=lanczos,setsar=1"
-        subprocess.check_call(['ffmpeg','-v','error','-y','-ss',str(s['in']),'-t',str(s['out']-s['in']),'-i',f"{RAW}/{s['clip']}.MP4",'-ss',str(p['out']),'-t',str(D),'-i',f"{RAW}/{p['clip']}.MP4",
+        H=s.get('xhold')  # True: eriyen klip son karesinde donar (devamında ağız açılıyorsa vb.)
+        if H: pv+=f",trim=end_frame=1,tpad=stop_mode=clone:stop_duration={D}"
+        subprocess.check_call(['ffmpeg','-v','error','-y','-ss',str(s['in']),'-t',str(s['out']-s['in']),'-i',f"{RAW}/{s['clip']}.MP4",'-ss',f"{p['out']-(0.034 if H else 0):.3f}",'-t',str(0.2 if H else D),'-i',f"{RAW}/{p['clip']}.MP4",
           '-filter_complex',f"[0:v]{v}[m];[1:v]{pv},format=yuva420p,fade=out:st=0:d={D}:alpha=1[x];[m][x]overlay=eof_action=pass,format=yuv420p[vo];[0:a]{a}[ao]",'-map','[vo]','-map','[ao]',
           '-ac','2','-c:v','libx264','-crf','16','-preset','veryfast','-c:a','pcm_s16le','-threads','4',f"{W}/_seg/{k:02d}.mkv"])
         continue
