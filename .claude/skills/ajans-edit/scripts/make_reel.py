@@ -3,6 +3,7 @@ HERE=os.path.dirname(os.path.abspath(__file__))
 spec=json.load(open(sys.argv[1])); W=os.path.dirname(os.path.abspath(sys.argv[1]))
 brand=json.load(open(spec['brand'])) if spec.get('brand') else {}
 B=lambda k,d: spec.get(k, brand.get(k, d))
+RES=int(os.environ.get('RES','1')); VW,VH=1080*RES,1920*RES  # RES=2 → gerçek 4K (2160x3840), yerleşim 1080 ile birebir aynı
 RAW=spec['raw']; FONTS=B('fonts_dir',os.environ.get('AJANS_FONTS','fonts'))
 LOGO=B('logo',''); SLOGAN=B('slogan','')
 OSTYLE=B('outro_style','blur'); OBG=B('outro_bg','#F7F3EC')
@@ -13,7 +14,7 @@ SCOL=SUB.get('color','&H00FFFFFF'); KAR=SUB.get('karaoke',True); POP=SUB.get('po
 SLFONT=B('slogan_font','BreeSerif.ttf')
 def render_png(html,out):
     open(out+'.html','w').write(html)
-    subprocess.check_call(['node','-e',f"""const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage({{viewport:{{width:1080,height:1920}}}});await p.goto('file://{out}.html');await p.waitForTimeout(400);await p.screenshot({{path:'{out}',omitBackground:true}});await b.close();}})()"""])
+    subprocess.check_call(['node','-e',f"""const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage({{viewport:{{width:1080,height:1920}},deviceScaleFactor:{RES}}});await p.goto('file://{out}.html');await p.waitForTimeout(400);await p.screenshot({{path:'{out}',omitBackground:true}});await b.close();}})()"""])
 title=spec.get('title',[])
 PLAIN='' if B('title_style','box')!='plain' else '.b{background:none;box-shadow:none;color:#fff;font-size:%dpx;letter-spacing:2px;padding:0;-webkit-text-stroke:%spx #000;paint-order:stroke fill;text-shadow:0 3px 10px rgba(0,0,0,.35)} .e{-webkit-text-stroke:0;font-family:"Noto Color Emoji";text-shadow:none}'%(B('title_size',78),B('title_stroke',5))
 if B('title_style','box')=='plain': TFONT=B('title_font_plain','DMSerifDisplay.ttf')
@@ -93,6 +94,7 @@ for a,b,tx in ev:
 ev=out+caps
 open(W+'/subs.ass','w').write(f"""[Script Info]
 ScriptType: v4.00+
+ScaledBorderAndShadow: yes
 PlayResX: 1080
 PlayResY: 1920
 WrapStyle: 0
@@ -119,14 +121,14 @@ for k,s in enumerate(allsegs):
     sp=s.get('speed',1)
     rot=subprocess.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream_side_data=rotation','-of','csv=p=0',f"{RAW}/{s['clip']}.MP4"],capture_output=True,text=True).stdout.strip().strip(',')
     hx=s.get('hx',0.5)
-    fit=f"crop=ih*9/16:ih:(iw-ih*9/16)*{hx}/0.5/2:0,scale=1080:1920:flags=lanczos" if rot not in ('90','-90') else "scale=1080:1920:flags=lanczos"
-    if s.get('rot'): fit=("transpose=1" if s['rot']==1 else "transpose=2")+",scale=1080:1920:flags=lanczos"
+    fit=f"crop=ih*9/16:ih:(iw-ih*9/16)*{hx}/0.5/2:0,scale={VW}:{VH}:flags=lanczos" if rot not in ('90','-90') else f"scale={VW}:{VH}:flags=lanczos"
+    if s.get('rot'): fit=("transpose=1" if s['rot']==1 else "transpose=2")+f",scale={VW}:{VH}:flags=lanczos"
     v=f"setpts=(PTS-STARTPTS)/{sp},{fit},setsar=1,fps=30,{grade}"
     if s.get('bw'): v+=",hue=s=0"
     z=s.get('zoom')
     if z:
-        f,cx,cy=z; w=int(1080/f)//2*2; h=int(1920/f)//2*2
-        v+=f",crop={w}:{h}:{max(0,min(1080-w,int(cx*1080-w/2)))}:{max(0,min(1920-h,int(cy*1920-h/2)))},scale=1080:1920:flags=lanczos,setsar=1"
+        f,cx,cy=z; w=int(VW/f)//2*2; h=int(VH/f)//2*2
+        v+=f",crop={w}:{h}:{max(0,min(VW-w,int(cx*VW-w/2)))}:{max(0,min(VH-h,int(cy*VH-h/2)))},scale={VW}:{VH}:flags=lanczos,setsar=1"
     a="asetpts=PTS-STARTPTS,"+("afftdn=nf=-28," if B("denoise",False) else "")+("dynaudnorm=f=300:g=21:p=0.85:m=12," if B("speech_boost",False) else "")+"aresample=48000"
     if sp!=1 and not s.get('outro'): a+=f",atempo={sp}"
     if s.get("outro"): a+=f",apad=whole_dur={OD:.3f}"
@@ -145,10 +147,10 @@ for k,s in enumerate(allsegs):
           '-map','[vo]','-map','[ao]','-ac','2','-c:v','libx264','-crf','16','-preset','veryfast','-c:a','pcm_s16le','-threads','4',f"{W}/_seg/{k:02d}.mkv"])
         continue
     if s.get('xin') and k:  # yumuşak geçiş: önceki klibin devamı bu klibin başında eriyerek kaybolur (süre ve ses değişmez)
-        p=allsegs[k-1]; D=s['xin']; pv=f"setpts=PTS-STARTPTS,scale=1080:1920:flags=lanczos,setsar=1,fps=30,{grade}"
+        p=allsegs[k-1]; D=s['xin']; pv=f"setpts=PTS-STARTPTS,scale={VW}:{VH}:flags=lanczos,setsar=1,fps=30,{grade}"
         if p.get('zoom'):
-            f,cx,cy=p['zoom']; w=int(1080/f)//2*2; h=int(1920/f)//2*2
-            pv+=f",crop={w}:{h}:{max(0,min(1080-w,int(cx*1080-w/2)))}:{max(0,min(1920-h,int(cy*1920-h/2)))},scale=1080:1920:flags=lanczos,setsar=1"
+            f,cx,cy=p['zoom']; w=int(VW/f)//2*2; h=int(VH/f)//2*2
+            pv+=f",crop={w}:{h}:{max(0,min(VW-w,int(cx*VW-w/2)))}:{max(0,min(VH-h,int(cy*VH-h/2)))},scale={VW}:{VH}:flags=lanczos,setsar=1"
         H=s.get('xhold')  # True: eriyen klip son karesinde donar (devamında ağız açılıyorsa vb.)
         if H: pv+=f",trim=end_frame=1,tpad=stop_mode=clone:stop_duration={D}"
         subprocess.check_call(['ffmpeg','-v','error','-y','-ss',str(s['in']),'-t',str(s['out']-s['in']),'-i',f"{RAW}/{s['clip']}.MP4",'-ss',f"{p['out']-(0.034 if H else 0):.3f}",'-t',str(0.2 if H else D),'-i',f"{RAW}/{p['clip']}.MP4",
@@ -179,7 +181,7 @@ fc.append('[cv]tpad=stop_mode=clone:stop_duration=3,split[base][blr]')
 if OSTYLE=='white':
     fc.append(f"[blr]drawbox=x=0:y=0:w=iw:h=ih:color={OBG}:t=fill,format=rgba,fade=in:st={body+HOLD+0.05:.3f}:d=1.2:alpha=1[blur]")
 else:
-    fc.append(f"[blr]boxblur=20:2,eq=brightness=-0.12,format=rgba,fade=in:st={body+HOLD+0.05:.3f}:d={o.get('blur_d',1.0)}:alpha=1[blur]")
+    fc.append(f"[blr]boxblur={20*RES}:2,eq=brightness=-0.12,format=rgba,fade=in:st={body+HOLD+0.05:.3f}:d={o.get('blur_d',1.0)}:alpha=1[blur]")
 if OSTYLE=='white': fc.append(f"[base][blur]overlay=0:0,drawbox=x=0:y=0:w=iw:h=ih:color={OBG}:t=fill:enable='gte(t,{body+HOLD+1.25:.3f})'[b2]")
 else: fc.append('[base][blur]overlay=0:0[b2]')
 te=body-0.1
