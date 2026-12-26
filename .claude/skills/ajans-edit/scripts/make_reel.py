@@ -20,7 +20,7 @@ if B('title_style','box')=='plain': TFONT=B('title_font_plain','DMSerifDisplay.t
 th=''.join(f'<div class="b">{t}</div>' for t in title)
 render_png(f'''<html><head><style>@font-face{{font-family:MB;src:url('file://{FONTS}/{TFONT}')}}
 body{{margin:0;background:transparent;width:1080px;height:1920px;overflow:hidden}}.t{{position:absolute;left:0;right:0;top:{spec.get('title_top',250)}px;display:flex;flex-direction:column;align-items:center;gap:14px}}
-.b{{font-family:MB;font-size:48px;letter-spacing:1px;padding:14px 30px 12px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);background:{TB};color:{TF}}}{PLAIN}</style></head><body><div class="t">{th}</div></body></html>''',W+'/title.png')
+.b{{font-family:MB;font-size:48px;letter-spacing:1px;padding:14px 30px 12px;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.35);background:{TB};color:{TF}}}{PLAIN}</style></head><body><div class="t">{th}</div></body></html>''',W+'/title.png')
 render_png(f'''<html><head><style>@font-face{{font-family:Bree;src:url('file://{FONTS}/{SLFONT}')}}
 body{{margin:0;background:transparent;width:1080px;height:1920px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px}}
 img{{width:{560 if OSTYLE=='white' else 620}px;{'' if OSTYLE=='white' else 'filter:drop-shadow(0 18px 40px rgba(0,0,0,.45))'}}}.s{{font-family:Bree;font-size:54px;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.6)}}</style></head>
