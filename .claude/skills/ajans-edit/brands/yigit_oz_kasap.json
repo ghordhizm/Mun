@@ -1,0 +1,30 @@
+{
+ "name": "Yiğit Öz Kasap",
+ "logo": "/home/user/Mun/.claude/skills/ajans-edit/brands/logos/yigitoz_kasap_logo.png",
+ "slogan": "",
+ "fonts_dir": "/home/user/Mun/.claude/skills/ajans-edit/fonts",
+ "title_bg": "#C8102E",
+ "title_fg": "#FFFFFF",
+ "title_font": "Montserrat-Black.ttf",
+ "sub": {
+  "font": "Montserrat Black",
+  "size": 66,
+  "outline": 2.6,
+  "shadow": 1.2,
+  "cap_size": 72,
+  "cap_margin_v": 480,
+  "karaoke": false,
+  "pop": false,
+  "color": "&H00FFFFFF",
+  "margin_v": 300
+ },
+ "denoise": false,
+ "speech_boost": false,
+ "outro_style": "blur",
+ "colors": {
+  "kirmizi": "#C8102E",
+  "siyah": "#151515",
+  "beyaz": "#FFFFFF"
+ },
+ "notes": "Kırmızı-beyaz-siyah. Logo: beyaz daire, siyah boğa, kırmızı KASAP şeridi. Mixlab'daki yazı kuralları geçerli: kutu yok, beyaz yazı + ince siyah kenar, yüz/ürün kapatma, hook sonrası 3-4 sn başlık."
+}
